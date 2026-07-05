@@ -9,8 +9,9 @@
 
 #define BUFFER_SIZE 128
 #define DEV_NAME "chardev"
-#define CLASS_NAME "charclass"
+#define CLASS_NAME "chardev_class"
 #define DEVICE_NAME "chardev"
+
 static size_t bufferLen;
 static char deviceBuf[BUFFER_SIZE];
 
@@ -47,36 +48,43 @@ static ssize_t dev_write(struct file *file, const char __user *userBuf, size_t l
     return bytes_to_write;
 }
 
-static long dev_ioctl(struct file *file, unsigned int cmd, unsigned long arg){
+static long dev_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
+{
     int len;
-    printk(KERN_INFO "dev_ioctl called, cmd = 0x%x\n", cmd);
-    switch(cmd){
-        case CHARDEV_IOCTL_CLEAR:
-            memset(deviceBuf, 0, BUFFER_SIZE);
-            bufferLen = 0;
-            printk(KERN_INFO "Cleared buffer.\n");
-            return 0;
-        case CHARDEV_IOCTL_GETLEN:
-            len = (int) bufferLen;
-            if (copy_to_user((int __user *)arg, &len, sizeof(len))) return -EFAULT;
-            printk(KERN_INFO "Returned buffer length.\n");
-            return 0;
-        case CHARDEV_IOCTL_SETLEN:
-        {
-            int newlen;
-            if (copy_from_user(&newlen, (int __user *)arg, sizeof(newlen))) return -EFAULT;
-            if (newlen < 0 || newlen > BUFFER_SIZE - 1) return -EINVAL;
-            bufferLen = (size_t)newlen;
-            deviceBuf[bufferLen] = '\0';
-            printk(KERN_INFO "Set buffer len to %zu.\n", bufferLen);
-            return 0; 
-        }
-        default:
-            printk(KERN_ERR "Invalid ioctl command.\n");
-            return -ENOTTY;
+
+    switch (cmd) {
+    case CHARDEV_IOCTL_CLEAR:
+        memset(deviceBuf, 0, BUFFER_SIZE);
+        bufferLen = 0;
+        printk(KERN_INFO "Cleared buffer.\n");
+        return 0;
+
+    case CHARDEV_IOCTL_GETLEN:
+        len = (int)bufferLen;
+        if (copy_to_user((int __user *)arg, &len, sizeof(len)))
+            return -EFAULT;
+        printk(KERN_INFO "Returned buffer length.\n");
+        return 0;
+
+    case CHARDEV_IOCTL_SETLEN:
+    {
+        int new_len;
+        if (copy_from_user(&new_len, (const int __user *)arg, sizeof(new_len)))
+            return -EFAULT;
+
+        if ((new_len < 0) || ((size_t)new_len > (BUFFER_SIZE - 1)))
+            return -EINVAL;
+
+        bufferLen = (size_t)new_len;
+        deviceBuf[bufferLen] = '\0';
+        printk(KERN_INFO "Set buffer length to %zu.\n", bufferLen);
+        return 0;
     }
 
-    return 0;
+    default:
+        printk(KERN_ERR "Invalid ioctl command.\n");
+        return -ENOTTY;
+    }
 }
 
 static const struct file_operations fops = {
@@ -110,7 +118,7 @@ static int __init dev_init(void){
     }
 
     // Create class
-    chardevClass = class_create(DEVICE_CLASS); // sys/class/DEVICE_CLASS
+    chardevClass = class_create(CLASS_NAME); // sys/class -> chardev_class
     if (IS_ERR(chardevClass)){
         printk(KERN_ERR "Failed to create device class.\n");
         cdev_del(&charDev);
