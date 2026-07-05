@@ -8,6 +8,8 @@
 #include "chardev_ioctl.h"
 
 #define BUFFER_SIZE 128
+#define DEV_NAME "chardev"
+#define CLASS_NAME "charclass"
 #define DEVICE_NAME "chardev"
 static size_t bufferLen;
 static char deviceBuf[BUFFER_SIZE];
@@ -89,7 +91,7 @@ static const struct file_operations fops = {
 static int __init dev_init(void){
     int ret;
     // Major / Minor
-    ret = alloc_chrdev_region(&deviceNum, 0, 1, DEVICE_NAME); // proc/dev
+    ret = alloc_chrdev_region(&deviceNum, 0, 1, DEV_NAME); // proc/devices
     if (ret < 0){
         printk(KERN_ERR "Failed to register the device number.\n");
         return ret;
@@ -108,7 +110,7 @@ static int __init dev_init(void){
     }
 
     // Create class
-    chardevClass = class_create("chardev"); // sys/class
+    chardevClass = class_create(DEVICE_CLASS); // sys/class/DEVICE_CLASS
     if (IS_ERR(chardevClass)){
         printk(KERN_ERR "Failed to create device class.\n");
         cdev_del(&charDev);
@@ -117,7 +119,7 @@ static int __init dev_init(void){
     }
 
     // Create device
-    chardevDevice = device_create(chardevClass, NULL, deviceNum, NULL, "dev1"); // expose the instance to userspace
+    chardevDevice = device_create(chardevClass, NULL, deviceNum, NULL, DEVICE_NAME); // expose the instance to userspace
     if (IS_ERR(chardevDevice)){
         printk(KERN_ERR "Failed to create device instance.\n");
         class_destroy(chardevClass);
@@ -126,6 +128,7 @@ static int __init dev_init(void){
         return PTR_ERR(chardevDevice);
     }
 
+    printk(KERN_INFO "Chardev is initialized properly.\n");
     return 0;
 }
 
