@@ -1,15 +1,37 @@
 #include <linux/i2c.h>
 #include <linux/module.h>
+#include "mpu6050.h"
 
-#define DRIVER_NAME "mpu6050"
-#define MPU6050_WHO_AM_I 0x75
-#define MPU6050_WHO_AM_I_VALUE 0x68
+
+static s16 combine_bytes(u8 high, u8 low){
+    return (s16)((high << 8) | low);
+}
+
+static int read_gyro_x(struct i2c_client *client, s16* gyro_x){
+    int ret;
+    ret = i2c_smbus_read_byte_data(client, GYRO_XOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read GYRO X high.\n");
+        return ret;
+    }
+    u8 high = ret;
+    ret = i2c_smbus_read_byte_data(client, GYRO_XOUT_L);
+        if (ret < 0){
+        dev_err(&client->dev, "Failed to read GYRO X low.\n");
+        return ret;
+    }
+    *gyro_x = combine_bytes(high, ret);
+    return 0;
+}
 
 static int mpu6050_probe(struct i2c_client *client)
 {
     s32 ret;
+    s16 gyro_x;
     
     dev_info(&client->dev, "MPU6050 client and driver match successfully.\n");
+
+    // Verify I2C communication through WHO_AM_I
     ret = i2c_smbus_read_byte_data(client, MPU6050_WHO_AM_I);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read WHO_AM_I: %d\n", ret);
@@ -20,6 +42,23 @@ static int mpu6050_probe(struct i2c_client *client)
         return -ENODEV;
     }
     dev_info(&client->dev, "WHO_AM_I = 0x%02x\n", ret);
+
+    // Wake up MPU6050
+    ret = i2c_smbus_write_byte_data(client, MPU6050_REG_PWR_MGMT_1, 0x00);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to wake up MPU6050.\n");
+        return ret;
+    }
+    dev_info(&client->dev, "Device wake up successfully.\n");
+
+    // Read GYRO-X value
+    ret = read_gyro_x(client, &gyro_x);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read GYRO X value: %d\n", ret);
+        return ret;
+    }
+    dev_info(&client->dev, "GYRO X value is %d.\n", gyro_x);
+
     return 0;
 }
 

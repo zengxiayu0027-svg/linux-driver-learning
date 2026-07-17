@@ -1,0 +1,11 @@
+#ifndef MPU6050_H
+#define MPU6050_H
+
+#define DRIVER_NAME "mpu6050"
+#define MPU6050_WHO_AM_I 0x75
+#define MPU6050_WHO_AM_I_VALUE 0x68
+#define MPU6050_REG_PWR_MGMT_1 0x6B
+#define GYRO_XOUT_H 0x43
+#define GYRO_XOUT_L 0x42
+
+#endif // MPU6050_H
