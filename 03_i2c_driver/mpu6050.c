@@ -1,28 +1,8 @@
 #include <linux/i2c.h>
 #include <linux/module.h>
+#include <linux/delay.h>
 #include "mpu6050.h"
 
-
-static s16 combine_bytes(u8 high, u8 low){
-    return (s16)((high << 8) | low);
-}
-
-static int read_gyro_x(struct i2c_client *client, s16* gyro_x){
-    int ret;
-    ret = i2c_smbus_read_byte_data(client, GYRO_XOUT_H);
-    if (ret < 0){
-        dev_err(&client->dev, "Failed to read GYRO X high.\n");
-        return ret;
-    }
-    u8 high = ret;
-    ret = i2c_smbus_read_byte_data(client, GYRO_XOUT_L);
-        if (ret < 0){
-        dev_err(&client->dev, "Failed to read GYRO X low.\n");
-        return ret;
-    }
-    *gyro_x = combine_bytes(high, ret);
-    return 0;
-}
 
 static int mpu6050_probe(struct i2c_client *client)
 {
@@ -30,6 +10,13 @@ static int mpu6050_probe(struct i2c_client *client)
     s16 gyro_x;
     
     dev_info(&client->dev, "MPU6050 client and driver match successfully.\n");
+
+    // Check I2C adapter functionality
+    ret = i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_BYTE_DATA);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to do SMBus byte data read.\n");
+        return -EOPNOTSUPP;
+    }
 
     // Verify I2C communication through WHO_AM_I
     ret = i2c_smbus_read_byte_data(client, MPU6050_WHO_AM_I);
@@ -51,8 +38,11 @@ static int mpu6050_probe(struct i2c_client *client)
     }
     dev_info(&client->dev, "Device wake up successfully.\n");
 
+    // Wait at least 10ms to have MPU6050 reading stable
+    msleep(10);
+
     // Read GYRO-X value
-    ret = read_gyro_x(client, &gyro_x);
+    ret = read_s16(client, &gyro_x, GYRO_XOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read GYRO X value: %d\n", ret);
         return ret;
