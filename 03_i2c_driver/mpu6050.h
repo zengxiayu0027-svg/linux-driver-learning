@@ -7,9 +7,34 @@
 #define MPU6050_WHO_AM_I 0x75
 #define MPU6050_WHO_AM_I_VALUE 0x68
 #define MPU6050_REG_PWR_MGMT_1 0x6B
-#define GYRO_XOUT_H 0x43
-#define GYRO_XOUT_L 0x44
 
+#define MPU6050_REG_GYRO_XOUT_H 0x43
+#define MPU6050_REG_GYRO_XOUT_L 0x44
+
+#define MPU6050_REG_GYRO_YOUT_H  0x45
+#define MPU6050_REG_GYRO_YOUT_L  0x46
+
+#define MPU6050_REG_GYRO_ZOUT_H  0x47
+#define MPU6050_REG_GYRO_ZOUT_L  0x48
+
+#define MPU6050_REG_ACCEL_XOUT_H  0x3B
+#define MPU6050_REG_ACCEL_XOUT_L  0x3C
+
+#define MPU6050_REG_ACCEL_YOUT_H  0x3D
+#define MPU6050_REG_ACCEL_YOUT_L  0x3E
+
+#define MPU6050_REG_ACCEL_ZOUT_H  0x3F
+#define MPU6050_REG_ACCEL_ZOUT_L  0x40
+
+struct mpu6050_data{
+    s16 gyro_x;
+    s16 gyro_y;
+    s16 gyro_z;
+
+    s16 acc_x;
+    s16 acc_y;
+    s16 acc_z;
+};
 
 static s16 combine_bytes(u8 high, u8 low){
     return (s16)((high << 8) | low);
@@ -17,13 +42,13 @@ static s16 combine_bytes(u8 high, u8 low){
 
 static int read_gyro_x(struct i2c_client *client, s16* gyro_x){
     s32 ret;
-    ret = i2c_smbus_read_byte_data(client, GYRO_XOUT_H);
+    ret = i2c_smbus_read_byte_data(client, MPU6050_REG_GYRO_XOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read GYRO X high.\n");
         return ret;
     }
     u8 high = ret;
-    ret = i2c_smbus_read_byte_data(client, GYRO_XOUT_L);
+    ret = i2c_smbus_read_byte_data(client, MPU6050_REG_GYRO_XOUT_L);
         if (ret < 0){
         dev_err(&client->dev, "Failed to read GYRO X low.\n");
         return ret;
@@ -56,6 +81,8 @@ static int read_s16(struct i2c_client *client, s16 *data, u8 addr_h){
         ret);
         return ret;
     }
+
+    dev_info(&client->dev, "High bit: 0x%02x; Low bit: 0x%02x.\n", data_h, ret);
 
     *data = combine_bytes(data_h, ret);
     

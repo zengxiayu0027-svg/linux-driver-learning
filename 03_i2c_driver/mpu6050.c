@@ -7,13 +7,11 @@
 static int mpu6050_probe(struct i2c_client *client)
 {
     s32 ret;
-    s16 gyro_x;
+    struct mpu6050_data data;
     
     dev_info(&client->dev, "MPU6050 client and driver match successfully.\n");
 
-    // Check I2C adapter functionality
-    ret = i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_BYTE_DATA);
-    if (ret < 0){
+    if (!i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_BYTE_DATA)){
         dev_err(&client->dev, "Failed to do SMBus byte data read.\n");
         return -EOPNOTSUPP;
     }
@@ -39,15 +37,55 @@ static int mpu6050_probe(struct i2c_client *client)
     dev_info(&client->dev, "Device wake up successfully.\n");
 
     // Wait at least 10ms to have MPU6050 reading stable
-    msleep(10);
+    msleep(100);
 
     // Read GYRO-X value
-    ret = read_s16(client, &gyro_x, GYRO_XOUT_H);
+    ret = read_s16(client, &data.gyro_x, MPU6050_REG_GYRO_XOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read GYRO X value: %d\n", ret);
         return ret;
     }
-    dev_info(&client->dev, "GYRO X value is %d.\n", gyro_x);
+    dev_info(&client->dev, "GYRO X value is %d.\n", data.gyro_x);
+
+    // Read GYRO-Y value
+    ret = read_s16(client, &data.gyro_y, MPU6050_REG_GYRO_YOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read GYRO y value: %d\n", ret);
+        return ret;
+    }
+    dev_info(&client->dev, "GYRO Y value is %d.\n", data.gyro_y);
+
+    // Read GYRO-Z value
+    ret = read_s16(client, &data.gyro_z, MPU6050_REG_GYRO_ZOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read GYRO z value: %d\n", ret);
+        return ret;
+    }
+    dev_info(&client->dev, "GYRO Z value is %d.\n", data.gyro_z);
+
+    // Read ACC-X value
+    ret = read_s16(client, &data.acc_x, MPU6050_REG_ACCEL_XOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read ACCEL X value: %d\n", ret);
+        return ret;
+    }
+    dev_info(&client->dev, "ACCEL X value is %d.\n", data.acc_x);
+
+    // Read ACC-Y value
+    ret = read_s16(client, &data.acc_y, MPU6050_REG_ACCEL_YOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read ACCEL y value: %d\n", ret);
+        return ret;
+    }
+    dev_info(&client->dev, "ACCEL Y value is %d.\n", data.acc_y);
+
+    // Read ACC-Z value
+    ret = read_s16(client, &data.acc_z, MPU6050_REG_ACCEL_ZOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read ACCEL z value: %d\n", ret);
+        return ret;
+    }
+    dev_info(&client->dev, "ACCEL Z value is %d.\n", data.acc_z);
 
     return 0;
 }
