@@ -26,7 +26,7 @@
 #define MPU6050_REG_ACCEL_ZOUT_H  0x3F
 #define MPU6050_REG_ACCEL_ZOUT_L  0x40
 
-struct mpu6050_data{
+struct mpu6050_sample{
     s16 gyro_x;
     s16 gyro_y;
     s16 gyro_z;
@@ -34,6 +34,11 @@ struct mpu6050_data{
     s16 acc_x;
     s16 acc_y;
     s16 acc_z;
+};
+
+struct mpu6050_data{
+    struct i2c_client *client;
+    struct mpu6050_sample sample;
 };
 
 static s16 combine_bytes(u8 high, u8 low){

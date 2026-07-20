@@ -7,9 +7,20 @@
 static int mpu6050_probe(struct i2c_client *client)
 {
     s32 ret;
-    struct mpu6050_data data;
-    
+    struct mpu6050_data *data;
+
     dev_info(&client->dev, "MPU6050 client and driver match successfully.\n");
+
+    // Allocate memory space for MPU6050 data
+    if(!devm_kzalloc(&client->dev, sizeof(*data), GFP_KERNEL)){
+        dev_err(&client->dev, "Failed to allocate memory for MPU6050 data.\n");
+        return -ENOMEM;
+    }
+
+    // Bind data with I2C client
+    data->client = client;
+    i2c_set_clientdata(client, data);
+
 
     if (!i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_BYTE_DATA)){
         dev_err(&client->dev, "Failed to do SMBus byte data read.\n");
