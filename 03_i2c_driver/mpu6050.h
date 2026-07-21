@@ -90,7 +90,7 @@ static int read_s16(struct i2c_client *client, s16 *data, u8 addr_h){
 
     data_l = (u8)ret;
 
-    dev_info(&client->dev, "High bit: 0x%02x; Low bit: 0x%02x.\n", data_h, data_l);
+    // dev_info(&client->dev, "High bit: 0x%02x; Low bit: 0x%02x.\n", data_h, data_l);
 
     *data = combine_bytes(data_h, data_l);
     
