@@ -1,7 +1,12 @@
 #include <linux/i2c.h>
 #include <linux/module.h>
 #include <linux/delay.h>
+#include <linux/slab.h>
 #include "mpu6050.h"
+
+#ifdef DEVICE_TREE_PATH
+#include <linux/of.h>
+#endif
 
 
 static int mpu6050_probe(struct i2c_client *client)
@@ -77,20 +82,36 @@ static void mpu6050_remove(struct i2c_client *client)
     dev_info(&client->dev, "MPU6050 client is removed.\n");
 }
 
+#ifdef DEVICE_ID_TABLE_PATH
 static const struct i2c_device_id mpu6050_id[] = {
     {DRIVER_NAME, 0},
-    {/* Essential to mark the end of table */},
+    {/* Essential to mark the end of table */ }
 };
 
 MODULE_DEVICE_TABLE(i2c, mpu6050_id);
+#endif
+
+#ifdef DEVICE_TREE_PATH
+static const struct of_device_id mpu6050_of_match[] = {
+    {.compatible = "rain,mpu6050"},
+    {/* Essential to mark the end of table */ }
+};
+
+MODULE_DEVICE_TABLE(of, mpu6050_of_match);
+#endif
 
 static struct i2c_driver mpu6050_driver = {
     .driver = {
         .name = DRIVER_NAME,
+#ifdef DEVICE_TREE_PATH
+        .of_match_table = mpu6050_of_match,
+#endif
     },
     .probe = mpu6050_probe,
     .remove = mpu6050_remove,
+#ifdef DEVICE_ID_TABLE_PATH
     .id_table = mpu6050_id,
+#endif
 };
 
 module_i2c_driver(mpu6050_driver);

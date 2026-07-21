@@ -3,6 +3,9 @@
 
 #include <linux/i2c.h>
 
+#define DEVICE_TREE_PATH
+#define DEVICE_ID_TABLE_PATH
+
 #define DRIVER_NAME "mpu6050"
 #define MPU6050_WHO_AM_I 0x75
 #define MPU6050_WHO_AM_I_VALUE 0x68
