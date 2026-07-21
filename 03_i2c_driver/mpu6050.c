@@ -11,8 +11,9 @@ static int mpu6050_probe(struct i2c_client *client)
 
     dev_info(&client->dev, "MPU6050 client and driver match successfully.\n");
 
-    // Allocate memory space for MPU6050 data
-    if(!devm_kzalloc(&client->dev, sizeof(*data), GFP_KERNEL)){
+    /* Allocate memory space for MPU6050 data */
+    data = devm_kzalloc(&client->dev, sizeof(*data), GFP_KERNEL);
+    if(!data){
         dev_err(&client->dev, "Failed to allocate memory for MPU6050 data.\n");
         return -ENOMEM;
     }
@@ -21,13 +22,12 @@ static int mpu6050_probe(struct i2c_client *client)
     data->client = client;
     i2c_set_clientdata(client, data);
 
-
+    /* Verify i2c functionality and communication */
     if (!i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_BYTE_DATA)){
         dev_err(&client->dev, "Failed to do SMBus byte data read.\n");
         return -EOPNOTSUPP;
     }
 
-    // Verify I2C communication through WHO_AM_I
     ret = i2c_smbus_read_byte_data(client, MPU6050_WHO_AM_I);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read WHO_AM_I: %d\n", ret);
@@ -39,7 +39,7 @@ static int mpu6050_probe(struct i2c_client *client)
     }
     dev_info(&client->dev, "WHO_AM_I = 0x%02x\n", ret);
 
-    // Wake up MPU6050
+    /* Read MPU6050 data */
     ret = i2c_smbus_write_byte_data(client, MPU6050_REG_PWR_MGMT_1, 0x00);
     if (ret < 0){
         dev_err(&client->dev, "Failed to wake up MPU6050.\n");
