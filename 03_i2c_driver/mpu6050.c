@@ -50,53 +50,18 @@ static int mpu6050_probe(struct i2c_client *client)
     // Wait at least 10ms to have MPU6050 reading stable
     msleep(100);
 
-    // Read GYRO-X value
-    ret = read_s16(client, &data.gyro_x, MPU6050_REG_GYRO_XOUT_H);
-    if (ret < 0){
-        dev_err(&client->dev, "Failed to read GYRO X value: %d\n", ret);
-        return ret;
-    }
-    dev_info(&client->dev, "GYRO X value is %d.\n", data.gyro_x);
+    // Print sample data
+    ret = mpu6050_read_sample(data);
+    if (ret < 0) return ret;
 
-    // Read GYRO-Y value
-    ret = read_s16(client, &data.gyro_y, MPU6050_REG_GYRO_YOUT_H);
-    if (ret < 0){
-        dev_err(&client->dev, "Failed to read GYRO y value: %d\n", ret);
-        return ret;
-    }
-    dev_info(&client->dev, "GYRO Y value is %d.\n", data.gyro_y);
-
-    // Read GYRO-Z value
-    ret = read_s16(client, &data.gyro_z, MPU6050_REG_GYRO_ZOUT_H);
-    if (ret < 0){
-        dev_err(&client->dev, "Failed to read GYRO z value: %d\n", ret);
-        return ret;
-    }
-    dev_info(&client->dev, "GYRO Z value is %d.\n", data.gyro_z);
-
-    // Read ACC-X value
-    ret = read_s16(client, &data.acc_x, MPU6050_REG_ACCEL_XOUT_H);
-    if (ret < 0){
-        dev_err(&client->dev, "Failed to read ACCEL X value: %d\n", ret);
-        return ret;
-    }
-    dev_info(&client->dev, "ACCEL X value is %d.\n", data.acc_x);
-
-    // Read ACC-Y value
-    ret = read_s16(client, &data.acc_y, MPU6050_REG_ACCEL_YOUT_H);
-    if (ret < 0){
-        dev_err(&client->dev, "Failed to read ACCEL y value: %d\n", ret);
-        return ret;
-    }
-    dev_info(&client->dev, "ACCEL Y value is %d.\n", data.acc_y);
-
-    // Read ACC-Z value
-    ret = read_s16(client, &data.acc_z, MPU6050_REG_ACCEL_ZOUT_H);
-    if (ret < 0){
-        dev_err(&client->dev, "Failed to read ACCEL z value: %d\n", ret);
-        return ret;
-    }
-    dev_info(&client->dev, "ACCEL Z value is %d.\n", data.acc_z);
+    dev_info(&client->dev,
+            "ACCEL: X=%d Y=%d Z=%d | GYRO: X=%d Y=%d Z=%d\n",
+            (int)data->sample.acc_x,
+            (int)data->sample.acc_y,
+            (int)data->sample.acc_z,
+            (int)data->sample.gyro_x,
+            (int)data->sample.gyro_y,
+            (int)data->sample.gyro_z);
 
     return 0;
 }

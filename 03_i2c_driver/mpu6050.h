@@ -65,6 +65,7 @@ static int read_gyro_x(struct i2c_client *client, s16* gyro_x){
 static int read_s16(struct i2c_client *client, s16 *data, u8 addr_h){
     s32 ret;
     u8 data_h;
+    u8 data_l;
     u8 addr_l = addr_h + 1;
 
     ret = i2c_smbus_read_byte_data(client, addr_h);
@@ -87,9 +88,60 @@ static int read_s16(struct i2c_client *client, s16 *data, u8 addr_h){
         return ret;
     }
 
-    dev_info(&client->dev, "High bit: 0x%02x; Low bit: 0x%02x.\n", data_h, ret);
+    data_l = (u8)ret;
 
-    *data = combine_bytes(data_h, ret);
+    dev_info(&client->dev, "High bit: 0x%02x; Low bit: 0x%02x.\n", data_h, data_l);
+
+    *data = combine_bytes(data_h, data_l);
+    
+    return 0;
+}
+
+static int mpu6050_read_sample(struct mpu6050_data *data){
+    int ret;
+    struct i2c_client *client = data->client;
+
+    // Read GYRO-X value
+    ret = read_s16(client, &data->sample.gyro_x, MPU6050_REG_GYRO_XOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read GYRO X value: %d\n", ret);
+        return ret;
+    }
+
+    // Read GYRO-Y value
+    ret = read_s16(client, &data->sample.gyro_y, MPU6050_REG_GYRO_YOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read GYRO y value: %d\n", ret);
+        return ret;
+    }
+
+    // Read GYRO-Z value
+    ret = read_s16(client, &data->sample.gyro_z, MPU6050_REG_GYRO_ZOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read GYRO z value: %d\n", ret);
+        return ret;
+    }
+
+    // Read ACC-X value
+    ret = read_s16(client, &data->sample.acc_x, MPU6050_REG_ACCEL_XOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read ACCEL X value: %d\n", ret);
+        return ret;
+    }
+
+    // Read ACC-Y value
+    ret = read_s16(client, &data->sample.acc_y, MPU6050_REG_ACCEL_YOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read ACCEL y value: %d\n", ret);
+        return ret;
+    }
+
+    // Read ACC-Z value
+    ret = read_s16(client, &data->sample.acc_z, MPU6050_REG_ACCEL_ZOUT_H);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to read ACCEL z value: %d\n", ret);
+        return ret;
+    }
     
     return 0;
 }
