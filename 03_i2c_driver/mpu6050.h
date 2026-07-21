@@ -26,6 +26,8 @@
 #define MPU6050_REG_ACCEL_ZOUT_H  0x3F
 #define MPU6050_REG_ACCEL_ZOUT_L  0x40
 
+#define MPU6050_DATA_LENGTH 14u
+
 struct mpu6050_sample{
     s16 gyro_x;
     s16 gyro_y;
@@ -143,6 +145,36 @@ static int mpu6050_read_sample(struct mpu6050_data *data){
         return ret;
     }
     
+    return 0;
+}
+
+static int mpu6050_read_sample_block(struct mpu6050_data *data){
+    int ret;
+    struct i2c_client *client = data->client;
+    u8 data_buffer[MPU6050_DATA_LENGTH];
+
+    ret = i2c_smbus_read_i2c_block_data(client, 
+        MPU6050_REG_ACCEL_XOUT_H, 
+        MPU6050_DATA_LENGTH, 
+        data_buffer);
+
+    // Validate the block read result
+    if (ret < 0){
+        dev_err(&client->dev, "Block read failed: %d\n", ret);
+        return ret;
+    }else if (ret != MPU6050_DATA_LENGTH){
+        dev_err(&client->dev, "Read incorrect bytes data.\n");
+        return -EIO;
+    }
+
+    data->sample.acc_x = combine_bytes(*data_buffer, *(data_buffer+1));
+    data->sample.acc_y = combine_bytes(*(data_buffer+2), *(data_buffer+3));
+    data->sample.acc_z = combine_bytes(*(data_buffer+4), *(data_buffer+5));
+
+    data->sample.gyro_x = combine_bytes(*(data_buffer+8), *(data_buffer+9));
+    data->sample.gyro_y = combine_bytes(*(data_buffer+10), *(data_buffer+11));
+    data->sample.gyro_z = combine_bytes(*(data_buffer+12), *(data_buffer+13));
+
     return 0;
 }
 

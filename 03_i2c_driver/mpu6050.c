@@ -22,9 +22,15 @@ static int mpu6050_probe(struct i2c_client *client)
     data->client = client;
     i2c_set_clientdata(client, data);
 
+    // /* Verify i2c functionality and communication */
+    // if (!i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_BYTE_DATA)){
+    //     dev_err(&client->dev, "Failed to do SMBus byte data read.\n");
+    //     return -EOPNOTSUPP;
+    // }
+
     /* Verify i2c functionality and communication */
-    if (!i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_BYTE_DATA)){
-        dev_err(&client->dev, "Failed to do SMBus byte data read.\n");
+    if (!i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_READ_I2C_BLOCK)){
+        dev_err(&client->dev, "Failed to do SMBus block data read.\n");
         return -EOPNOTSUPP;
     }
 
@@ -51,7 +57,7 @@ static int mpu6050_probe(struct i2c_client *client)
     msleep(100);
 
     // Print sample data
-    ret = mpu6050_read_sample(data);
+    ret = mpu6050_read_sample_block(data);
     if (ret < 0) return ret;
 
     dev_info(&client->dev,
