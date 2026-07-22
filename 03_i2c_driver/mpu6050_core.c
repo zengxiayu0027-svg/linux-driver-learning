@@ -74,11 +74,22 @@ static int mpu6050_probe(struct i2c_client *client)
             (int)data->sample.gyro_y,
             (int)data->sample.gyro_z);
 
+    // Initialize mpu6050 character device
+    ret = mpu6050_dev_init(data);
+    if (ret < 0){
+        dev_err(&client->dev, "Failed to initialize mpu6050 chardev.\n");
+        return ret;
+    }
+
     return 0;
 }
 
 static void mpu6050_remove(struct i2c_client *client)
 {
+    struct mpu6050_data *data;
+
+    data = i2c_get_clientdata(client);
+    mpu6050_dev_exit(data);
     dev_info(&client->dev, "MPU6050 client is removed.\n");
 }
 
