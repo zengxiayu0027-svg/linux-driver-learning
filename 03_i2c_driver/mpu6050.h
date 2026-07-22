@@ -2,6 +2,7 @@
 #define MPU6050_H
 
 #include <linux/i2c.h>
+#include <linux/cdev.h>
 
 #define DEVICE_TREE_PATH
 #define DEVICE_ID_TABLE_PATH
@@ -31,6 +32,7 @@
 
 #define MPU6050_DATA_LENGTH 14u
 
+
 struct mpu6050_sample{
     s16 gyro_x;
     s16 gyro_y;
@@ -51,6 +53,11 @@ struct mpu6050_data{
     struct class *mpu6050_class;
     struct device *mpu6050_device;
 };
+
+
+int mpu6050_dev_init(struct mpu6050_data *data);
+
+void mpu6050_dev_exit(struct mpu6050_data *data);
 
 static s16 combine_bytes(u8 high, u8 low){
     return (s16)((high << 8) | low);

@@ -11,7 +11,7 @@
 static int mpu6050_dev_open(struct inode* inode, struct file* file){
     struct mpu6050_data *data;
 
-    data = container_of(inode->i_dev, struct mpu6050_data, mpu6050_char_device);
+    data = container_of(inode->i_cdev, struct mpu6050_data, mpu6050_char_device);
     file->private_data = data;
 
     return 0;
@@ -28,7 +28,7 @@ static ssize_t mpu6050_dev_read(struct file *file, char __user *buf, size_t len,
         bytes_to_read = sizeof(data->sample);
     }
     
-    ret = mpu6050_read_sample_block(&data->sample);
+    ret = mpu6050_read_sample_block(data);
     if (ret < 0){
         printk(KERN_ERR "Failed to read sample block data.\n");
         return ret;
@@ -55,14 +55,14 @@ int mpu6050_dev_init(struct mpu6050_data *data){
     }
 
     // Bind device with file operations
-    cdev_init(&data->mpu6050_char_device, mpu6050_fops);
+    cdev_init(&data->mpu6050_char_device, &mpu6050_fops);
     data->mpu6050_char_device.owner = THIS_MODULE;
 
     // Add device
     ret = cdev_add(&data->mpu6050_char_device, data->mpu6050_device_number, 1);
     if (ret < 0){
         printk(KERN_ERR "Failed to add mpu6050 character device.\n");
-        unregister_chardev_region(data->mpu6050_device_number, 1);
+        unregister_chrdev_region(data->mpu6050_device_number, 1);
         return ret;
     }
 
@@ -71,7 +71,7 @@ int mpu6050_dev_init(struct mpu6050_data *data){
     if (IS_ERR(data->mpu6050_class)){
         printk(KERN_ERR "Failed to create mpu6050 class.\n");
         cdev_del(&data->mpu6050_char_device);
-        unregister_chardev_region(data->mpu6050_device_number, 1);
+        unregister_chrdev_region(data->mpu6050_device_number, 1);
         return PTR_ERR(data->mpu6050_class);
     }
 
@@ -81,7 +81,7 @@ int mpu6050_dev_init(struct mpu6050_data *data){
         printk(KERN_ERR "Failed to create mpu6050 device.\n");
         class_destroy(data->mpu6050_class);
         cdev_del(&data->mpu6050_char_device);
-        unregister_chardev_region(data->mpu6050_device_number, 1);
+        unregister_chrdev_region(data->mpu6050_device_number, 1);
         return PTR_ERR(data->mpu6050_device);
     }
 
@@ -93,6 +93,6 @@ void mpu6050_dev_exit(struct mpu6050_data *data){
     device_destroy(data->mpu6050_class, data->mpu6050_device_number);
     class_destroy(data->mpu6050_class);
     cdev_del(&data->mpu6050_char_device);
-    unregister_chardev_region(data->mpu6050_device_number, 1);
+    unregister_chrdev_region(data->mpu6050_device_number, 1);
     printk(KERN_INFO "Exit.\n");
 }
