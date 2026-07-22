@@ -44,6 +44,12 @@ struct mpu6050_sample{
 struct mpu6050_data{
     struct i2c_client *client;
     struct mpu6050_sample sample;
+
+    /* MPU6050 character device */
+    dev_t mpu6050_device_number;
+    struct cdev mpu6050_char_device;
+    struct class *mpu6050_class;
+    struct device *mpu6050_device;
 };
 
 static s16 combine_bytes(u8 high, u8 low){
