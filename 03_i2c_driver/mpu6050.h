@@ -3,9 +3,13 @@
 
 #include <linux/i2c.h>
 #include <linux/cdev.h>
+#include <linux/mutex.h>
 
 #define DEVICE_TREE_PATH
 #define DEVICE_ID_TABLE_PATH
+
+#define MPU6050_IOCTL_MAGIC 'x'
+#define MPU6050_IOCTL_GET_SAMPLE _IOR(MPU6050_IOCTL_MAGIC, 1, struct mpu6050_sample)
 
 #define DRIVER_NAME "mpu6050"
 #define MPU6050_WHO_AM_I 0x75
@@ -46,6 +50,7 @@ struct mpu6050_sample{
 struct mpu6050_data{
     struct i2c_client *client;
     struct mpu6050_sample sample;
+    struct mutex lock;
 
     /* MPU6050 character device */
     dev_t mpu6050_device_number;

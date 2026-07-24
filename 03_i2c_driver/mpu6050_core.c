@@ -62,7 +62,9 @@ static int mpu6050_probe(struct i2c_client *client)
     msleep(100);
 
     // Print sample data
+    mutex_lock(&data->lock);
     ret = mpu6050_read_sample_block(data);
+    mutex_unlock(&data->lock);
     if (ret < 0) return ret;
 
     dev_info(&client->dev,

@@ -25,8 +25,11 @@ static ssize_t mpu6050_dev_read(struct file *file, char __user *buf, size_t len,
     int out_len;
 
     if (*offset > 0) return 0;
-    
+
+    mutex_lock(&data->lock);
     ret = mpu6050_read_sample_block(data);
+    mutex_unlock(&data->lock);
+
     if (ret < 0){
         printk(KERN_ERR "Failed to read sample block data.\n");
         return ret;
@@ -44,10 +47,40 @@ static ssize_t mpu6050_dev_read(struct file *file, char __user *buf, size_t len,
     return simple_read_from_buffer(buf, len, offset, kbuf, out_len);
 }
 
+static long mpu6050_dev_ioctl(struct file *file, unsigned int cmd, unsigned long arg){
+    struct mpu6050_data *data = file->private_data;
+    struct mpu6050_sample tmp_sample;
+    int ret;
+
+    switch(cmd)
+    {
+        case(MPU6050_IOCTL_GET_SAMPLE):
+        {
+            mutex_lock(&data->lock);
+            ret = mpu6050_read_sample_block(data);
+            mutex_unlock(&data->lock);
+
+            if (ret < 0) return ret;
+            tmp_sample = data->sample;
+        
+            if (copy_to_user((mpu6050_sample __user *)arg, &tmp_sample, sizeof(tmp_sample))){
+                return -EFAULT;
+            }
+            return 0;
+        }
+
+
+        default:
+            printk(KERN_ERR "Invalid ioctl command.\n");
+            return -ENOTTY;
+    }
+}
+
 static const struct file_operations mpu6050_fops={
     .owner = THIS_MODULE,
     .open = mpu6050_dev_open,
     .read = mpu6050_dev_read,
+    .unlocked_ioctl = mpu6050_dev_ioctl,
 };
 
 int mpu6050_dev_init(struct mpu6050_data *data){
