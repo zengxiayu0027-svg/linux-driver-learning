@@ -18,25 +18,30 @@ static int mpu6050_dev_open(struct inode* inode, struct file* file){
 }
 
 static ssize_t mpu6050_dev_read(struct file *file, char __user *buf, size_t len, loff_t *offset){
-    size_t bytes_to_read;
+
     struct mpu6050_data *data = file->private_data;
     int ret;
+    char kbuf[128];
+    int out_len;
 
-    if (len < sizeof(data->sample)){
-        return -EINVAL;
-    }else{
-        bytes_to_read = sizeof(data->sample);
-    }
+    if (*offset > 0) return 0;
     
     ret = mpu6050_read_sample_block(data);
     if (ret < 0){
         printk(KERN_ERR "Failed to read sample block data.\n");
         return ret;
     }
-    
-    if (copy_to_user(buf, &data->sample, bytes_to_read)) return -EFAULT;
 
-    return bytes_to_read;
+    out_len = scnprintf(kbuf, sizeof(kbuf),
+                        "ACCEL: X = %d, Y = %d, Z = %d | GYRO: X = %d, Y = %d, Z = %d\n",
+                        data->sample.acc_x,
+                        data->sample.acc_y,
+                        data->sample.acc_z,
+                        data->sample.gyro_x,
+                        data->sample.gyro_y,
+                        data->sample.gyro_z);
+
+    return simple_read_from_buffer(buf, len, offset, kbuf, out_len);
 }
 
 static const struct file_operations mpu6050_fops={
