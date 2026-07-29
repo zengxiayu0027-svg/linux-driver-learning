@@ -5,11 +5,10 @@
 #include <linux/cdev.h>
 #include <linux/mutex.h>
 
+#include "mpu6050_uapi.h"
+
 #define DEVICE_TREE_PATH
 #define DEVICE_ID_TABLE_PATH
-
-#define MPU6050_IOCTL_MAGIC 'x'
-#define MPU6050_IOCTL_GET_SAMPLE _IOR(MPU6050_IOCTL_MAGIC, 1, struct mpu6050_sample)
 
 #define DRIVER_NAME "mpu6050"
 #define MPU6050_WHO_AM_I 0x75
@@ -36,16 +35,6 @@
 
 #define MPU6050_DATA_LENGTH 14u
 
-
-struct mpu6050_sample{
-    s16 gyro_x;
-    s16 gyro_y;
-    s16 gyro_z;
-
-    s16 acc_x;
-    s16 acc_y;
-    s16 acc_z;
-};
 
 struct mpu6050_data{
     struct i2c_client *client;
