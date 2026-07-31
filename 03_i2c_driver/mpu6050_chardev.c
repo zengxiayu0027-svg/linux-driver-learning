@@ -63,7 +63,7 @@ static long mpu6050_dev_ioctl(struct file *file, unsigned int cmd, unsigned long
             if (ret < 0) return ret;
             tmp_sample = data->sample;
         
-            if (copy_to_user((mpu6050_sample __user *)arg, &tmp_sample, sizeof(tmp_sample))){
+            if (copy_to_user((struct mpu6050_sample __user *)arg, &tmp_sample, sizeof(tmp_sample))){
                 return -EFAULT;
             }
             return 0;
