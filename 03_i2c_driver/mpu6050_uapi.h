@@ -22,7 +22,7 @@ struct mpu6050_sample{
     s16 acc_y;
     s16 acc_z;
 #else
-int16_t gyro_x;
+    int16_t gyro_x;
     int16_t gyro_y;
     int16_t gyro_z;
 
