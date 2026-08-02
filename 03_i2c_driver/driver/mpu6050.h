@@ -5,7 +5,7 @@
 #include <linux/cdev.h>
 #include <linux/mutex.h>
 
-#include "mpu6050_uapi.h"
+#include "../lib/mpu6050_lib.h"
 
 #define DEVICE_TREE_PATH
 #define DEVICE_ID_TABLE_PATH
