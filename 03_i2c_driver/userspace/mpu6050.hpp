@@ -14,10 +14,18 @@ public:
 
     // User function APIs
     mpu6050_sample read() const;        // kernel: read()
-
-    mpu6050_vec3 readGyro() const;      // kernel: ioctl()
-    mpu6050_vec3 readAcc() const;       // kernel: ioctl()
-    mpu6050_sample readSample() const;  // kernel: ioctl()
+    mpu6050_vec3   readGyro() const;      
+    mpu6050_vec3   readAcc() const;
+    
+    mpu6050_sample readSample() const;  // kernel: ioctl(), legacy code
+    
+    /**
+     * TODO:
+     * ioctl GET_INFO
+     * ioctl SET_SAMPLE_RATE
+     * ioctl SET_CALIBRATION    
+     */
+    
 
 private:
     int _fd;

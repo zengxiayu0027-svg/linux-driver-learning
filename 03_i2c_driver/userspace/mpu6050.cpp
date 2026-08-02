@@ -47,6 +47,15 @@ mpu6050_sample MPU6050::read() const{
     return sample;
 }
 
+mpu6050_vec3 MPU6050::readGyro() const{
+    return read().gyro;
+}
+
+mpu6050_vec3 MPU6050::readAcc() const{
+    return read().acc;
+}
+
+// legacy code
 mpu6050_sample MPU6050::readSample() const{
     mpu6050_sample data{};
 
