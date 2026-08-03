@@ -39,6 +39,6 @@ struct mpu6050_info{
     uint8_t who_am_i;
     uint8_t address;
 #endif
-}
+};
 
 #endif // MPU6050_LIB_H

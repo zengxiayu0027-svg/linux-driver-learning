@@ -69,3 +69,27 @@ mpu6050_sample MPU6050::readSample() const{
 
     return data;
 }
+
+mpu6050_info MPU6050::getInfo() const{
+    mpu6050_info info{};
+
+    if (::ioctl(_fd, MPU6050_IOCTL_GET_INFO, &info) < 0){
+        throw std::system_error(
+            errno,
+            std::generic_category(),
+            "Failed to run ioctl get info."
+        );
+    }
+
+    return info;
+}
+
+void MPU6050::devReset() const{
+    if (::ioctl(_fd, MPU6050_IOCTL_DEV_RESET, nullptr) < 0){
+        throw std::system_error(
+            errno,
+            std::generic_category(),
+            "Failed to run ioctl reset device."
+        );
+    }
+}

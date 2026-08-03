@@ -18,14 +18,8 @@ public:
     mpu6050_vec3   readAcc() const;
     
     mpu6050_sample readSample() const;  // kernel: ioctl(), legacy code
-    
-    /**
-     * TODO:
-     * ioctl GET_INFO
-     * ioctl SET_SAMPLE_RATE
-     * ioctl SET_CALIBRATION    
-     */
-    
+    mpu6050_info getInfo() const;       // kernel: ioctl()
+    void devReset() const;              // kernel: ioctl()
 
 private:
     int _fd;
