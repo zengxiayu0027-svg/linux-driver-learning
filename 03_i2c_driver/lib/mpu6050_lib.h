@@ -11,6 +11,8 @@
 
 #define MPU6050_IOCTL_MAGIC 'x'
 #define MPU6050_IOCTL_GET_SAMPLE _IOR(MPU6050_IOCTL_MAGIC, 1, struct mpu6050_sample)
+#define MPU6050_IOCTL_GET_INFO   _IOR(MPU6050_IOCTL_MAGIC, 2, struct mpu6050_info)
+#define MPU6050_IOCTL_DEV_RESET  _IO(MPU6050_IOCTL_MAGIC, 3)
 
 struct mpu6050_vec3{
 #ifdef __KERNEL__
@@ -28,5 +30,15 @@ struct mpu6050_sample{
     mpu6050_vec3 gyro;
     mpu6050_vec3 acc;
 };
+
+struct mpu6050_info{
+#ifdef __KERNEL__
+    u8 who_am_i;
+    u8 address;
+#else
+    uint8_t who_am_i;
+    uint8_t address;
+#endif
+}
 
 #endif // MPU6050_LIB_H
