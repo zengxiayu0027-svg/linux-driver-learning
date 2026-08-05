@@ -117,42 +117,42 @@ static int mpu6050_read_sample(struct mpu6050_data *data){
     struct i2c_client *client = data->client;
 
     // Read GYRO-X value
-    ret = read_s16(client, &data->sample.gyro_x, MPU6050_REG_GYRO_XOUT_H);
+    ret = read_s16(client, &data->sample.gyro.x, MPU6050_REG_GYRO_XOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read GYRO X value: %d\n", ret);
         return ret;
     }
 
     // Read GYRO-Y value
-    ret = read_s16(client, &data->sample.gyro_y, MPU6050_REG_GYRO_YOUT_H);
+    ret = read_s16(client, &data->sample.gyro.y, MPU6050_REG_GYRO_YOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read GYRO y value: %d\n", ret);
         return ret;
     }
 
     // Read GYRO-Z value
-    ret = read_s16(client, &data->sample.gyro_z, MPU6050_REG_GYRO_ZOUT_H);
+    ret = read_s16(client, &data->sample.gyro.z, MPU6050_REG_GYRO_ZOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read GYRO z value: %d\n", ret);
         return ret;
     }
 
     // Read ACC-X value
-    ret = read_s16(client, &data->sample.acc_x, MPU6050_REG_ACCEL_XOUT_H);
+    ret = read_s16(client, &data->sample.acc.x, MPU6050_REG_ACCEL_XOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read ACCEL X value: %d\n", ret);
         return ret;
     }
 
     // Read ACC-Y value
-    ret = read_s16(client, &data->sample.acc_y, MPU6050_REG_ACCEL_YOUT_H);
+    ret = read_s16(client, &data->sample.acc.y, MPU6050_REG_ACCEL_YOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read ACCEL y value: %d\n", ret);
         return ret;
     }
 
     // Read ACC-Z value
-    ret = read_s16(client, &data->sample.acc_z, MPU6050_REG_ACCEL_ZOUT_H);
+    ret = read_s16(client, &data->sample.acc.z, MPU6050_REG_ACCEL_ZOUT_H);
     if (ret < 0){
         dev_err(&client->dev, "Failed to read ACCEL z value: %d\n", ret);
         return ret;
@@ -180,13 +180,13 @@ static int mpu6050_read_sample_block(struct mpu6050_data *data){
         return -EIO;
     }
 
-    data->sample.acc_x = combine_bytes(*data_buffer, *(data_buffer+1));
-    data->sample.acc_y = combine_bytes(*(data_buffer+2), *(data_buffer+3));
-    data->sample.acc_z = combine_bytes(*(data_buffer+4), *(data_buffer+5));
+    data->sample.acc.x = combine_bytes(*data_buffer, *(data_buffer+1));
+    data->sample.acc.y = combine_bytes(*(data_buffer+2), *(data_buffer+3));
+    data->sample.acc.z = combine_bytes(*(data_buffer+4), *(data_buffer+5));
 
-    data->sample.gyro_x = combine_bytes(*(data_buffer+8), *(data_buffer+9));
-    data->sample.gyro_y = combine_bytes(*(data_buffer+10), *(data_buffer+11));
-    data->sample.gyro_z = combine_bytes(*(data_buffer+12), *(data_buffer+13));
+    data->sample.gyro.x = combine_bytes(*(data_buffer+8), *(data_buffer+9));
+    data->sample.gyro.y = combine_bytes(*(data_buffer+10), *(data_buffer+11));
+    data->sample.gyro.z = combine_bytes(*(data_buffer+12), *(data_buffer+13));
 
     return 0;
 }

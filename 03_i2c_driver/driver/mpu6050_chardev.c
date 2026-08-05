@@ -109,7 +109,7 @@ static long mpu6050_dev_ioctl(struct file *file, unsigned int cmd, unsigned long
             ret = i2c_smbus_read_byte_data(client, MPU6050_WHO_AM_I);
             if (ret < 0) return ret;
 
-            info.who_am_i = (us8)ret;
+            info.who_am_i = (u8)ret;
             info.address = client->addr;
             if (copy_to_user((struct mpu6050_info __user *)arg, &info, sizeof(info))){
                 return -EFAULT;
