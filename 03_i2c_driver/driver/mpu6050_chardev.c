@@ -37,36 +37,107 @@ static ssize_t mpu6050_dev_read(struct file *file, char __user *buf, size_t len,
 
     out_len = scnprintf(kbuf, sizeof(kbuf),
                         "ACCEL: X = %d, Y = %d, Z = %d | GYRO: X = %d, Y = %d, Z = %d\n",
-                        data->sample.acc_x,
-                        data->sample.acc_y,
-                        data->sample.acc_z,
-                        data->sample.gyro_x,
-                        data->sample.gyro_y,
-                        data->sample.gyro_z);
+                        data->sample.acc.x,
+                        data->sample.acc.y,
+                        data->sample.acc.z,
+                        data->sample.gyro.x,
+                        data->sample.gyro.y,
+                        data->sample.gyro.z);
 
     return simple_read_from_buffer(buf, len, offset, kbuf, out_len);
+}
+
+static ssize_t mpu6050_dev_read2(struct file *file, char __user *buf, size_t len, loff_t *offset){
+    
+    struct mpu6050_data *data = file->private_data;
+    struct mpu6050_sample sample;
+    size_t bytes_to_read;
+    int ret;
+
+    if (*offset >= sizeof(struct mpu6050_sample)) return 0; // EOF
+    if (len < sizeof(struct mpu6050_sample)) return -EINVAL;
+    
+    mutex_lock(&data->lock);
+    ret = mpu6050_read_sample_block(data);
+    sample = data->sample;
+    mutex_unlock(&data->lock);
+
+    if (ret < 0){
+        printk(KERN_ERR "Failed to read sample block data.\n");
+        return ret;
+    }
+
+    bytes_to_read = min(sizeof(struct mpu6050_sample) - *offset, len);
+    if (copy_to_user(buf, (char *)&sample + *offset, bytes_to_read)){
+        printk(KERN_ERR "Failed to copy data to user buffer.\n");
+        return -EFAULT;
+    }
+
+    *offset += bytes_to_read;
+
+    return bytes_to_read;
 }
 
 static long mpu6050_dev_ioctl(struct file *file, unsigned int cmd, unsigned long arg){
     struct mpu6050_data *data = file->private_data;
     struct mpu6050_sample tmp_sample;
+    struct i2c_client *client = data->client;
     int ret;
 
     switch(cmd)
     {
-        case(MPU6050_IOCTL_GET_SAMPLE):
+        case MPU6050_IOCTL_GET_SAMPLE:
         {
             mutex_lock(&data->lock);
-            ret = mpu6050_read_sample_block(data);
-            mutex_unlock(&data->lock);
 
+            ret = mpu6050_read_sample_block(data);
             if (ret < 0) return ret;
             tmp_sample = data->sample;
+            
+            mutex_unlock(&data->lock);
         
-            if (copy_to_user((mpu6050_sample __user *)arg, &tmp_sample, sizeof(tmp_sample))){
+            if (copy_to_user((struct mpu6050_sample __user *)arg, &tmp_sample, sizeof(tmp_sample))){
                 return -EFAULT;
             }
             return 0;
+        }
+
+        case MPU6050_IOCTL_GET_INFO:
+        {
+            struct mpu6050_info info;
+
+            ret = i2c_smbus_read_byte_data(client, MPU6050_WHO_AM_I);
+            if (ret < 0) return ret;
+
+            info.who_am_i = (u8)ret;
+            info.address = client->addr;
+            if (copy_to_user((struct mpu6050_info __user *)arg, &info, sizeof(info))){
+                return -EFAULT;
+            }
+            return 0;
+        }
+
+        case MPU6050_IOCTL_DEV_RESET:
+        {
+            u8 tmp_reg;
+
+            mutex_lock(&data->lock);
+
+            ret = i2c_smbus_read_byte_data(client, MPU6050_REG_PWR_MGMT_1);
+            if (ret < 0) goto unlock;
+            tmp_reg = ret;
+
+            ret = i2c_smbus_write_byte_data(client, MPU6050_REG_PWR_MGMT_1, tmp_reg | (1 << 7));
+            if (ret < 0) goto unlock;
+
+            msleep(MPU6050_DEVICE_RESET_TIME_MS); // wait for device reset
+
+            ret = i2c_smbus_write_byte_data(client, MPU6050_REG_PWR_MGMT_1, tmp_reg & 0x7f);
+            if (ret < 0) goto unlock;
+
+        unlock:
+            mutex_unlock(&data->lock);
+            return ret;      
         }
 
 
@@ -79,7 +150,7 @@ static long mpu6050_dev_ioctl(struct file *file, unsigned int cmd, unsigned long
 static const struct file_operations mpu6050_fops={
     .owner = THIS_MODULE,
     .open = mpu6050_dev_open,
-    .read = mpu6050_dev_read,
+    .read = mpu6050_dev_read2,
     .unlocked_ioctl = mpu6050_dev_ioctl,
 };
 

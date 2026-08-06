@@ -69,12 +69,12 @@ static int mpu6050_probe(struct i2c_client *client)
 
     dev_info(&client->dev,
             "ACCEL: X=%d Y=%d Z=%d | GYRO: X=%d Y=%d Z=%d\n",
-            (int)data->sample.acc_x,
-            (int)data->sample.acc_y,
-            (int)data->sample.acc_z,
-            (int)data->sample.gyro_x,
-            (int)data->sample.gyro_y,
-            (int)data->sample.gyro_z);
+            (int)data->sample.acc.x,
+            (int)data->sample.acc.y,
+            (int)data->sample.acc.z,
+            (int)data->sample.gyro.x,
+            (int)data->sample.gyro.y,
+            (int)data->sample.gyro.z);
 
     // Initialize mpu6050 character device
     ret = mpu6050_dev_init(data);
